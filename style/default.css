@@ -1,0 +1,62 @@
+/* 基準比照 Gmail 預設呈現（13px Arial、不限寬度、原生引用與連結樣式），
+   僅對 Gmail 撰寫器做不出來的 Markdown 產物做最小擴充 */
+
+.email-body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: #222;
+}
+
+.email-body p { margin: 0 0 1em; }
+
+.email-body a { color: #15c; }
+
+/* Gmail 引用（gmail_quote）的原生樣式 */
+.email-body blockquote {
+    margin: 0 0 1em 0.8ex;
+    border-left: 1px solid #ccc;
+    padding-left: 1ex;
+}
+
+/* 以下為擴充 */
+
+.email-body h1 { font-size: 20px; margin: 1em 0 0.5em; }
+.email-body h2 { font-size: 17px; margin: 1em 0 0.5em; }
+.email-body h3 { font-size: 15px; margin: 1em 0 0.5em; }
+.email-body h4 { font-size: 13px; margin: 1em 0 0.5em; }
+
+.email-body code {
+    font-family: monospace;
+    font-size: 12px;
+    background-color: #f5f5f5;
+    padding: 1px 4px;
+}
+
+.email-body pre {
+    background-color: #f5f5f5;
+    padding: 8px 10px;
+    overflow-x: auto;
+    margin: 0 0 1em;
+}
+
+.email-body pre code {
+    padding: 0;
+    background-color: transparent;
+}
+
+.email-body table {
+    border-collapse: collapse;
+    margin: 0 0 1em;
+}
+
+.email-body th,
+.email-body td {
+    border: 1px solid #ccc;
+    padding: 4px 8px;
+}
+
+.email-body th {
+    background-color: #f5f5f5;
+}
+
+.email-body img { max-width: 100%; }

@@ -1,0 +1,27 @@
+# 作業系統
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 編輯器
+.idea/
+.vscode/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OAuth 機密
+credentials.json
+token.json
+profile.json
+
+# 信件目錄（僅保留範例）
+letters/*
+!letters/example.md
+
+# 執行輸出
+preview.html
