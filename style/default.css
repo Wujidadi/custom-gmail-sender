@@ -60,3 +60,13 @@
 }
 
 .email-body img { max-width: 100%; }
+
+.email-body ul,
+.email-body ol { padding-left: 39px; }
+
+/* Gmail 網頁版以 .gs li { margin-left: 15px } 為每層清單額外內縮，以內嵌樣式歸零，縮排全由 padding 控制 */
+.email-body li { margin-left: 0; }
+
+/* 巢狀清單的項目符號對齊上一層的內文起點 */
+.email-body li > ul,
+.email-body li > ol { padding-left: 16px; }
