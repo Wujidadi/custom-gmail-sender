@@ -7,6 +7,7 @@ import importlib.util
 import json
 import mimetypes
 import os
+import re
 import subprocess
 import sys
 from email.message import EmailMessage
@@ -115,8 +116,71 @@ def account_email():
     return None
 
 
+LIST_ITEM_RE = re.compile(r"^( *)([-*+]|\d+[.)])( +|$)")
+FENCE_RE = re.compile(r"^ *(```|~~~)")
+
+
+def preprocess_markdown(md_text):
+    """補足 Python-Markdown 與一般 Markdown 習慣的落差：
+
+    - 巢狀清單依 CommonMark 規則以父項目內文起始欄判定層級，再改寫成 Python-Markdown 要求的每層 4 格縮排
+    - 頂層連續 n（≥ 2）個空行插入上邊距 n em 的空 div，與段落的 1em 下邊距摺疊後，段距隨空行數遞增
+    """
+    out = []
+    stack = []  # 各層清單項目的內文起始欄（原始縮排）
+    kinds = []  # 各層清單的類型：ul 或 ol
+    shift = 0  # 圍欄程式碼區塊整段沿用開頭行的縮排位移
+    in_fence = False
+    blanks = 0
+
+    for line in md_text.splitlines():
+        if in_fence:
+            if FENCE_RE.match(line):
+                in_fence = False
+            body = line.lstrip(" ")
+            out.append(" " * max(0, len(line) - len(body) + shift) + body if body else line)
+            continue
+
+        if not line.strip():
+            blanks += 1
+            out.append(line)
+            continue
+
+        indent = len(line) - len(line.lstrip(" "))
+        if blanks >= 2 and indent == 0 and out[:-blanks]:
+            out.append(f'<div style="margin-top:{blanks}em"></div>')
+            out.append("")
+        blanks = 0
+
+        item = LIST_ITEM_RE.match(line)
+        while stack and indent < stack[-1]:
+            stack.pop()
+        if item:
+            kind = "ol" if item.group(2)[0].isdigit() else "ul"
+            depth = len(stack)
+            # 同層切換清單類型時，Python-Markdown 會把新項目吞成上一項的續行，須以空行隔開
+            if depth < len(kinds) and kinds[depth] != kind and out and out[-1].strip():
+                out.append("")
+            del kinds[depth:]
+            kinds.append(kind)
+            new_indent = 4 * depth
+            stack.append(indent + len(item.group(2)) + max(1, len(item.group(3))))
+        elif stack:
+            new_indent = 4 * len(stack) + indent - stack[-1]
+        else:
+            kinds.clear()
+            new_indent = indent
+
+        shift = new_indent - indent
+        if FENCE_RE.match(line):
+            in_fence = True
+        out.append(" " * new_indent + line.lstrip(" "))
+
+    return "\n".join(out) + "\n"
+
+
 def render_markdown(md_text, css_text):
-    body = markdown.markdown(md_text, extensions=["extra", "sane_lists", "nl2br"])
+    body = markdown.markdown(preprocess_markdown(md_text), extensions=["extra", "sane_lists", "nl2br"])
     doc = (
         "<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
         f"<style>{css_text}</style></head>"
